@@ -1780,6 +1780,32 @@
   function numRowEnter(body, label, get, set, opt) {
     return numRow(body, label, get, (v, src) => { if (src === 'blur') setTimeout(() => set(v, src), 0); else set(v, src); }, Object.assign({}, opt || {}, { enter: true }));
   }
+  function shellCutsGroup() {
+    const shc = grp('Schalenschnitte Spezialblockschnitt', true, 'core');
+    boolRow(shc.body, 'Ober-/Unterschale schneiden (Trapez)', () => state.cfg.shellCut,
+      v => { state.cfg.shellCut = v; buildSidebar(); render(); },
+      'Zwei horizontale Trennschnitte: Oberschale VOR, Unterschale NACH dem Kernschnitt. '
+      + 'Der Draht läuft von vorne betrachtet als leichtes Trapez (Keil = k_t − k_r), um den '
+      + 'höheren Abbrand an der Außenrippe UND den bei „Kern exakt" zulasten der Schale gehenden '
+      + 'Kern-Abbrand auszugleichen. Wirkt nur auf den Kern-G-Code.');
+    if (state.cfg.shellCut) {
+      numRow(shc.body, 'Schalendicke oben (mm)', () => state.cfg.shellTop,
+        v => state.cfg.shellTop = Math.max(0, v),
+        { step: 1, min: 0, hint: 'Dicke der Oberschale ab Blockoberkante (vor dem Kernschnitt getrennt).' });
+      numRow(shc.body, 'Schalendicke unten (mm)', () => state.cfg.shellBot,
+        v => state.cfg.shellBot = Math.max(0, v),
+        { step: 1, min: 0, hint: 'Dicke der Unterschale ab Blockunterkante (nach dem Kernschnitt getrennt).' });
+      numRow(shc.body, 'Abstand vor dem Block (mm)', () => state.cfg.shellPreF != null ? state.cfg.shellPreF : 5,
+        v => state.cfg.shellPreF = Math.max(0, v),
+        { step: 1, min: 0, hint: 'Nur mit „Blockschnitt vor Profilschnitt": so weit vor der Blockvorderkante taucht der Draht für die Oberschale ein und so weit läuft die Unterschale über die Blockvorderkante hinaus.' });
+      numRow(shc.body, 'Abstand hinter dem Block (mm)', () => state.cfg.shellPreR != null ? state.cfg.shellPreR : 5,
+        v => state.cfg.shellPreR = Math.max(0, v),
+        { step: 1, min: 0, hint: 'Nur mit „Blockschnitt vor Profilschnitt": so weit hinter das hintere Blockende fährt der Draht nach der Oberschale und nach dem Profil (Anfahrt Unterschale), höchstens bis Null-X (außer das Blockende liegt selbst dahinter).' });
+      hint(shc.body, 'Trapez-Keil (Rand − Wurzel) = k_t − k_r aus dem Abbrand je Rippe (cutKerf). '
+        + 'Blockhöhe muss beide Schalen + Kern fassen.');
+    }
+    return shc;
+  }
   function buildSidebarInner() {
     App.inheritRootExtensions();   // Wurzelwerte ab Segment 2 vom Vorsegment übernehmen
     // Berechnete Scharnier-Pfeilung aktuell halten, damit die (schreibgeschützten)
@@ -1857,30 +1883,7 @@
     side.appendChild(gl.g);
 
     // --- Schalenschnitte (trapezkompensierte Horizontalschnitte) -------
-    const shc = grp('Schalenschnitte', true, 'core');
-    boolRow(shc.body, 'Ober-/Unterschale schneiden (Trapez)', () => state.cfg.shellCut,
-      v => { state.cfg.shellCut = v; buildSidebar(); render(); },
-      'Zwei horizontale Trennschnitte: Oberschale VOR, Unterschale NACH dem Kernschnitt. '
-      + 'Der Draht läuft von vorne betrachtet als leichtes Trapez (Keil = k_t − k_r), um den '
-      + 'höheren Abbrand an der Außenrippe UND den bei „Kern exakt" zulasten der Schale gehenden '
-      + 'Kern-Abbrand auszugleichen. Wirkt nur auf den Kern-G-Code.');
-    if (state.cfg.shellCut) {
-      numRow(shc.body, 'Schalendicke oben (mm)', () => state.cfg.shellTop,
-        v => state.cfg.shellTop = Math.max(0, v),
-        { step: 1, min: 0, hint: 'Dicke der Oberschale ab Blockoberkante (vor dem Kernschnitt getrennt).' });
-      numRow(shc.body, 'Schalendicke unten (mm)', () => state.cfg.shellBot,
-        v => state.cfg.shellBot = Math.max(0, v),
-        { step: 1, min: 0, hint: 'Dicke der Unterschale ab Blockunterkante (nach dem Kernschnitt getrennt).' });
-      numRow(shc.body, 'Abstand vor dem Block (mm)', () => state.cfg.shellPreF != null ? state.cfg.shellPreF : 5,
-        v => state.cfg.shellPreF = Math.max(0, v),
-        { step: 1, min: 0, hint: 'Nur mit „Blockschnitt vor Profilschnitt": so weit vor der Blockvorderkante taucht der Draht für die Oberschale ein und so weit läuft die Unterschale über die Blockvorderkante hinaus.' });
-      numRow(shc.body, 'Abstand hinter dem Block (mm)', () => state.cfg.shellPreR != null ? state.cfg.shellPreR : 5,
-        v => state.cfg.shellPreR = Math.max(0, v),
-        { step: 1, min: 0, hint: 'Nur mit „Blockschnitt vor Profilschnitt": so weit hinter das hintere Blockende fährt der Draht nach der Oberschale und nach dem Profil (Anfahrt Unterschale), höchstens bis Null-X (außer das Blockende liegt selbst dahinter).' });
-      hint(shc.body, 'Trapez-Keil (Rand − Wurzel) = k_t − k_r aus dem Abbrand je Rippe (cutKerf). '
-        + 'Blockhöhe muss beide Schalen + Kern fassen.');
-    }
-    side.appendChild(shc.g);
+    side.appendChild(shellCutsGroup().g);
     if (App.noseBarSidebar) App.noseBarSidebar(side);       // Nasenleiste (Vierkant-Tasche)
     if (App.kernTeileSidebar) App.kernTeileSidebar(side);   // Kern zerteilen (Stege) + Schale erhalten
     if (App.coreSplitSidebar) App.coreSplitSidebar(side);   // Kern vorne/hinten teilen (kernteilung.js)
@@ -2183,6 +2186,9 @@
     });
     hint(ps.body, 'Leer = nur aktives Segment. Das aktive Segment wird farblich hervorgehoben.');
     side.appendChild(ps.g);
+    // Zweite Anzeige ganz unten im Kerndesign — beide Schalenschnitt-Menüs
+    // verwenden dieselbe gemeinsame Einstellung und bleiben synchron.
+    side.appendChild(shellCutsGroup().g);
 
     // Menü-Reihenfolge im Reiter „Tragflächendesigner":
     //   Import · Segmente · Segment hinzufügen ·
