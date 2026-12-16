@@ -1788,7 +1788,6 @@
       + 'Der Draht läuft von vorne betrachtet als leichtes Trapez (Keil = k_t − k_r), um den '
       + 'höheren Abbrand an der Außenrippe UND den bei „Kern exakt" zulasten der Schale gehenden '
       + 'Kern-Abbrand auszugleichen. Wirkt nur auf den Kern-G-Code.');
-    if (state.cfg.shellCut) {
       numRow(shc.body, 'Schalendicke oben (mm)', () => state.cfg.shellTop,
         v => state.cfg.shellTop = Math.max(0, v),
         { step: 1, min: 0, hint: 'Dicke der Oberschale ab Blockoberkante (vor dem Kernschnitt getrennt).' });
@@ -1803,7 +1802,19 @@
         { step: 1, min: 0, hint: 'Nur mit „Blockschnitt vor Profilschnitt": so weit hinter das hintere Blockende fährt der Draht nach der Oberschale und nach dem Profil (Anfahrt Unterschale), höchstens bis Null-X (außer das Blockende liegt selbst dahinter).' });
       hint(shc.body, 'Trapez-Keil (Rand − Wurzel) = k_t − k_r aus dem Abbrand je Rippe (cutKerf). '
         + 'Blockhöhe muss beide Schalen + Kern fassen.');
-    }
+    boolRow(shc.body, 'Spezieller Blockschnitt hinten', () => state.cfg.cutOrder === 'rearSpecial',
+      v => { state.cfg.cutOrder = v ? 'rearSpecial' : 'before'; buildSidebar(); render(); },
+      'Wählt im G-Code die Schnittreihenfolge „Spezieller Blockschnitt hinten“. Beim Ausschalten gilt „Blockschnitt vor Profilschnitt“. Der Schalenschnitt bleibt unverändert.');
+    const offsetInput = numRow(shc.body, 'Versatz des hinteren Schnitts (mm)',
+      () => state.cfg.rearSpecialOffset != null ? state.cfg.rearSpecialOffset : 5,
+      v => {
+        state.cfg.rearSpecialOffset = Math.max(0, v);
+        document.querySelectorAll('input[data-rear-special-offset]').forEach(input => {
+          if (input !== offsetInput) input.value = state.cfg.rearSpecialOffset;
+        });
+      },
+      { step: 1, min: 0, hint: 'Abstand von der hinteren Blockkante nach innen. Wird nur bei aktivem „Spezieller Blockschnitt hinten“ verwendet. Prüfe, dass der Schnitt nicht durch das Profil verläuft.' });
+    offsetInput.dataset.rearSpecialOffset = 'true';
     return shc;
   }
   function buildSidebarInner() {
@@ -2825,6 +2836,7 @@
       [['before', 'Blockschnitt vor Profilschnitt'],
        ['after',  'Blockschnitt nach Profilschnitt'],
        ['wrap',   'Blockschnitt während Profilschnitt'],
+       ['rearSpecial', 'Spezieller Blockschnitt hinten'],
        ['only',   'Nur Blockschnitt'],
        ['none',   'Ohne Blockschnitt']],
       () => state.cfg.cutOrder, v => { state.cfg.cutOrder = v; buildSidebar(); render(); },

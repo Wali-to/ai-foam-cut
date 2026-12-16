@@ -335,6 +335,8 @@ Die V-Form ist immer in den Schnitt eingerechnet: Der Block liegt waagrecht, das
 
 **Ober-/Unterschale schneiden (Trapez)** – zwei zusätzliche waagrechte Trennschnitte: die Oberschale vor und die Unterschale nach dem Kernschnitt. Sie laufen als leichtes Trapez, um den höheren Abbrand an der Außenrippe auszugleichen. **Schalendicke oben / unten** zählt ab Blockober- bzw. -unterkante. Der Block muss dann beide Schalen und den Kern fassen.
 
+**Spezieller Blockschnitt hinten** – wählt dieselbe Schnittreihenfolge im G-Code-Menü. Beim Ausschalten wird „Blockschnitt vor Profilschnitt“ gewählt. Dieser Schalter und „Ober-/Unterschale schneiden“ sind unabhängig. Der Versatz von der hinteren Blockkante nach innen ist einstellbar (Standard 5 mm) und wird je Tragfläche gespeichert. Bei sichtbarem Styroporblock zeigt die Profilansicht die Schnittposition als senkrechte Linie: innen durchgezogen, außen gestrichelt. Prüfe, dass der Schnitt nicht durch das Profil verläuft.
+
 <br clear="right">
 
 ### 6.4 Kern zerteilen (Stege)

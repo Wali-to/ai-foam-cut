@@ -14,7 +14,7 @@
   const App = (window.App = window.App || {});
   const { T, state } = App;
 
-  const DEF = { on: false, sides: 'both', shape: 'trap', minF: 10, minR: 10, clear: 5, kerf: 'speed' };
+  const DEF = { on: false, sides: 'both', shape: 'trap', minF: 20, minR: 10, clear: 5, kerf: 'speed' };
   function cfgL() {
     const c = state.cfg;
     if (!c.negLatte || typeof c.negLatte !== 'object') c.negLatte = Object.assign({}, DEF);
@@ -82,7 +82,7 @@
     idx = Math.max(0, Math.min(idx, S.rows.length - 2));
     const r = S.rows[rib === 'root' ? idx : idx + 1];
     const sd = cfgL().sides;   // both | front | rear — die andere Seite bleibt wie ohne Latte
-    return r ? { f: r.f, r: r.r, clear: Math.max(0, +cfgL().clear || 0), sf: sd !== 'rear', sr: sd !== 'front' } : null;
+    return r ? { f: r.f, r: r.r, fixedF: Math.max(0, +cfgL().minF || 0), fixedR: Math.max(0, +cfgL().minR || 0), clear: Math.max(0, +cfgL().clear || 0), sf: sd !== 'rear', sr: sd !== 'front' } : null;
   }
   // Abbrand-Bezug der Schnittverlängerung (überschreibt negKerfMode).
   function kerfMode() { return on() ? (cfgL().kerf === 'ratio' ? 'ratio' : 'speed') : null; }
@@ -129,17 +129,17 @@
       selectRow(g.body, 'Gerade Linie an',
         [['both', 'Vorne und hinten'], ['front', 'Nur vorne (Nase)'], ['rear', 'Nur hinten (Endleiste)']],
         () => L.sides, v => { L.sides = v; buildSidebar(); render(); },
-        'Nur vorne / nur hinten: Nur diese Seite wird auf die gerade Latte gelegt. Die andere Seite bleibt wie ohne '
-        + 'Ausrichtung (Formüberstand proportional bzw. konstanter Schalenrand aus den übrigen Menüs).');
+        'Nur vorne / nur hinten: Nur diese Seite wird auf die gerade Latte gelegt. '
+        + 'Auf der anderen Seite gilt der eingestellte Mindestüberstand direkt am Profil.');
       selectRow(g.body, 'Form der Gesamtfläche',
         [['trap', 'Trapez (schräge Linie, wenn möglich)'], ['rect', 'Rechteck (parallel zur Spannweite)']],
         () => L.shape, v => { L.shape = v; buildSidebar(); render(); },
         'Rechteck: Vorder- und Hinterkante liegen parallel zur Spannweite. Trapez: je eine schräge Gerade, die '
         + 'überall mindestens den Mindestüberstand einhält und dabei so wenig Werkstoff wie möglich verbraucht — '
         + 'ergibt bei gerader Pfeilung/Zuspitzung meist deutlich kleinere Überstände außen.');
-      const nr = (lab, k, h) => numRow(g.body, lab, () => L[k], v => { L[k] = Math.max(0, v); buildSidebar(); render(); }, { min: 0, norender: true, hint: h });
-      if (L.sides !== 'rear') nr('Mindestüberstand vorne / Nase (mm)', 'minF', 'Kleinster Abstand Profilnase → Latte an irgendeiner Rippe.');
-      if (L.sides !== 'front') nr('Mindestüberstand hinten / Endleiste (mm)', 'minR', 'Kleinster Abstand Endleiste → Latte an irgendeiner Rippe.');
+      const nr = (lab, k, h) => numRow(g.body, lab, () => L[k], v => { L[k] = Math.max(0, v); render(); }, { min: 0, step: 1, norender: true, hint: h });
+      nr('Mindestüberstand vorne / Nase (mm)', 'minF', 'Kleinster Abstand Profilnase → Latte an irgendeiner Rippe.');
+      nr('Mindestüberstand hinten / Endleiste (mm)', 'minR', 'Kleinster Abstand Endleiste → Latte an irgendeiner Rippe.');
       nr('Schnittverlängerung über Latte hinaus (mm)', 'clear', 'So weit läuft die Schnittverlängerung (Trennschnitt der Schalen) über den Schalenrand hinaus.');
       selectRow(g.body, 'Abbrand der Schnittverlängerung',
         [['speed', 'Aus lokaler Bahngeschwindigkeit'], ['ratio', 'Wie Profilschnitt (Sehnenverhältnis)']],
