@@ -309,17 +309,21 @@
     if (rootRO) {
       // Ab Segment 2: Wurzelwert kommt vom Vorsegment (gemeinsamer Stoß) und
       // ist nicht editierbar — analog zum geteilten Profil im Tragflächendesigner.
+      if (opt.hideRoot && !seg[keys.prop]) return;
       numRow(body, labels.root, () => (+seg[keys.root] || 0).toFixed(1), () => {},
         { readonly: true, roTitle: 'Wurzelwert = Außenwert des Vorsegments am Stoß.' });
     } else {
-      numRow(body, labels.root, () => seg[keys.root], v => {
-        seg[keys.root] = v; if (seg[keys.prop] && link.tipInp) link.tipInp.value = (v * ratio).toFixed(1); fin();
-      }, opt);
+      if (!opt.hideRoot || seg[keys.prop])
+        numRow(body, labels.root, () => seg[keys.root], v => {
+          seg[keys.root] = v; if (seg[keys.prop] && link.tipInp) link.tipInp.value = (v * ratio).toFixed(1); fin();
+        }, opt);
     }
     if (part === 'root') return;
     extTipRows();
     function extTipRows() {
-      boolRow(body, labels.prop, () => seg[keys.prop], v => { seg[keys.prop] = v; buildSidebar(); });
+      if (!opt.hideProp || seg[keys.prop])
+        boolRow(body, labels.prop, () => seg[keys.prop], v => { seg[keys.prop] = v; buildSidebar(); });
+      if (opt.hideTip && !seg[keys.prop]) return;
       if (seg[keys.prop])
         link.tipInp = numRow(body, labels.tip, () => (seg[keys.root] * ratio).toFixed(1), () => {}, { readonly: true, roTitle: ro });
       else
@@ -1313,14 +1317,15 @@
           + '0 = mittig (halbe Länge). Größerer Wert schiebt die Kreuzung nach vorne — z. B. damit sie VOR der Blockkante liegt. '
           + '(Wird auf 5…95 % der Länge begrenzt.)' });
     }
-    boolRow(body, 'Schnittverlängerung NL immer über Block', () => state.cfg.extOverBlockLE,
-      v => { state.cfg.extOverBlockLE = v; buildSidebar(); render(); },
-      'Zieht die wirksame Schnittverlängerung an der Nasenleiste automatisch so weit heraus, '
-      + 'dass sie den Block-Überstand überragt — der Draht fährt garantiert außerhalb des '
-      + 'Blocks ein. Vorhandene Verlängerungen werden nur angehoben, nie neu erzeugt.');
-    if (state.cfg.extOverBlockLE)
+    if (state.cfg.extOverBlockLE) {
+      boolRow(body, 'Schnittverlängerung NL immer über Block', () => state.cfg.extOverBlockLE,
+        v => { state.cfg.extOverBlockLE = v; buildSidebar(); render(); },
+        'Zieht die wirksame Schnittverlängerung an der Nasenleiste automatisch so weit heraus, '
+        + 'dass sie den Block-Überstand überragt — der Draht fährt garantiert außerhalb des '
+        + 'Blocks ein. Vorhandene Verlängerungen werden nur angehoben, nie neu erzeugt.');
       numRow(body, 'Abstand über Block NL (mm)', () => state.cfg.extOverBlockClearLE,
         v => state.cfg.extOverBlockClearLE = v, { step: 1, min: 0 });
+    }
   }
   // Art der Schnittverlängerung an der Endleiste (global) — unter „Endleiste".
   function teArtRows(body) {
@@ -1347,14 +1352,15 @@
       + 'Unterseite dann parallel zur Oberseite. „Parallel zur Profilunterseite": umgekehrt, '
       + 'beide Stege parallel zur UNTERSEITE. '
       + 'Länge je Segment unter „Schnittverl. EL".');
-    boolRow(body, 'Schnittverlängerung EL immer über Block', () => state.cfg.extOverBlockTE,
-      v => { state.cfg.extOverBlockTE = v; buildSidebar(); render(); },
-      'Zieht den Steg hinter der Endleiste automatisch so weit heraus, dass er den '
-      + 'Block-Überstand überragt — der Draht fährt garantiert außerhalb des Blocks aus. '
-      + 'Vorhandene Verlängerungen werden nur angehoben, nie neu erzeugt.');
-    if (state.cfg.extOverBlockTE)
+    if (state.cfg.extOverBlockTE) {
+      boolRow(body, 'Schnittverlängerung EL immer über Block', () => state.cfg.extOverBlockTE,
+        v => { state.cfg.extOverBlockTE = v; buildSidebar(); render(); },
+        'Zieht den Steg hinter der Endleiste automatisch so weit heraus, dass er den '
+        + 'Block-Überstand überragt — der Draht fährt garantiert außerhalb des Blocks aus. '
+        + 'Vorhandene Verlängerungen werden nur angehoben, nie neu erzeugt.');
       numRow(body, 'Abstand über Block EL (mm)', () => state.cfg.extOverBlockClearTE,
         v => state.cfg.extOverBlockClearTE = v, { step: 1, min: 0 });
+    }
   }
 
   // Knopfzeile „für alle Segmente": setzt die genannten Verlängerungen von der
@@ -1400,7 +1406,7 @@
     hint(box, 'Verlängerung = Blockgröße vor der Nase. Negative Werte erlaubt: die Blockkante liegt dann HINTER der Nase, der Kern wird an der Nasenleiste abgeschnitten (z. B. für eine aufgesetzte Nasenleiste).');
     extTriple(box, seg, ratio, ro, { root: 'bLE', tip: 'bLETip', prop: 'bLEProp' },
       { root: rl('Blockzugabe NL Wurzel (mm)'), tip: 'Blockzugabe NL außen (mm)', prop: 'Blockzugabe NL außen proportional zur Sehne' },
-      { step: 1 }, rRO, xR);
+      { step: 1, hideProp: true }, rRO, xR);
     if (state.segments.length > 1) chainRow(box, [{ root: 'bLE', tip: 'bLETip', prop: 'bLEProp' }], 'Blockzugabe NL');
     subhead(box, 'Schnittverlängerung NL', '#9aa7b4');
     hint(box, 'Art, Winkel und „über Block" gelten für alle Segmente dieser Tragfläche; die Längen je Segment.');
@@ -1417,7 +1423,7 @@
       const lB = { root: rl('Schnittverl. NL horizontal Wurzel (mm)'), tip: 'Schnittverl. NL horizontal außen (mm)', prop: 'Schnittverl. NL horizontal proportional' };
       const linkA = {}, linkB = {};
       if (state.cfg.leStyle !== 'x') {
-        extTriple(box, seg, ratio, ro, kA, lA, null, rRO, xR);
+        extTriple(box, seg, ratio, ro, kA, lA, { step: 1, hideProp: true }, rRO, xR);
         if (state.segments.length > 1) chainRow(box, [kA], 'Schnittverlängerung NL');
       } else {
         // Warnbox „X-Schlaufe unplausibel" — LIVE beim Tippen aktualisiert (ohne
@@ -1434,10 +1440,10 @@
           rep.forEach(r => hint(xWarnBox, r.txt));
         };
         xRefresh = refreshXWarn;
-        extTriple(box, seg, ratio, ro, kA, lA, null, rRO, xR, 'root', linkA);
-        extTriple(box, seg, ratio, ro, kB, lB, null, rRO, refreshXWarn, 'root', linkB);
-        extTriple(box, seg, ratio, ro, kA, lA, null, rRO, xR, 'tip', linkA);
-        extTriple(box, seg, ratio, ro, kB, lB, null, rRO, refreshXWarn, 'tip', linkB);
+        extTriple(box, seg, ratio, ro, kA, lA, { step: 1, hideProp: true, hideRoot: true }, rRO, xR, 'root', linkA);
+        extTriple(box, seg, ratio, ro, kB, lB, { step: 1, hideProp: true }, rRO, refreshXWarn, 'root', linkB);
+        extTriple(box, seg, ratio, ro, kA, lA, { step: 1, hideProp: true, hideTip: true }, rRO, xR, 'tip', linkA);
+        extTriple(box, seg, ratio, ro, kB, lB, { step: 1, hideProp: true }, rRO, refreshXWarn, 'tip', linkB);
         if (state.segments.length > 1) chainRow(box, [kA, kB], 'Schnittverlängerung NL');
         box.appendChild(xWarnBox);
         refreshXWarn();
@@ -1447,13 +1453,15 @@
     subhead(box, 'Endleiste (EL)', '#4da3ff');
     hint(box, 'Verlängerung = Blockgröße hinter der Endleiste.');
     extTriple(box, seg, ratio, ro, { root: 'bTE', tip: 'bTETip', prop: 'bTEProp' },
-      { root: rl('Blockzugabe EL Wurzel (mm)'), tip: 'Blockzugabe EL außen (mm)', prop: 'Blockzugabe EL außen proportional zur Sehne' }, null, rRO);
+      { root: rl('Blockzugabe EL Wurzel (mm)'), tip: 'Blockzugabe EL außen (mm)', prop: 'Blockzugabe EL außen proportional zur Sehne' },
+      { step: 1, hideProp: true }, rRO);
     subhead(box, 'Schnittverlängerung EL', '#9aa7b4');
     hint(box, 'Art und „über Block" gelten für alle Segmente dieser Tragfläche; die Länge je Segment.');
     teArtRows(box);
     hint(box, 'Steg hinter der Endleiste — darf über den Block hinausragen.');
     extTriple(box, seg, ratio, ro, { root: 'teExt', tip: 'teExtTip', prop: 'teExtProp' },
-      { root: rl('Schnittverl. EL Wurzel (mm)'), tip: 'Schnittverl. EL außen (mm)', prop: 'Schnittverl. EL außen proportional' }, null, rRO);
+      { root: rl('Schnittverl. EL Wurzel (mm)'), tip: 'Schnittverl. EL außen (mm)', prop: 'Schnittverl. EL außen proportional' },
+      { step: 1, hideProp: true }, rRO);
     return card.box;
   }
   function mkMini(txt, cb) {
@@ -1788,7 +1796,6 @@
       + 'Der Draht läuft von vorne betrachtet als leichtes Trapez (Keil = k_t − k_r), um den '
       + 'höheren Abbrand an der Außenrippe UND den bei „Kern exakt" zulasten der Schale gehenden '
       + 'Kern-Abbrand auszugleichen. Wirkt nur auf den Kern-G-Code.');
-    if (state.cfg.shellCut) {
       numRow(shc.body, 'Schalendicke oben (mm)', () => state.cfg.shellTop,
         v => state.cfg.shellTop = Math.max(0, v),
         { step: 1, min: 0, hint: 'Dicke der Oberschale ab Blockoberkante (vor dem Kernschnitt getrennt).' });
@@ -1803,7 +1810,19 @@
         { step: 1, min: 0, hint: 'Nur mit „Blockschnitt vor Profilschnitt": so weit hinter das hintere Blockende fährt der Draht nach der Oberschale und nach dem Profil (Anfahrt Unterschale), höchstens bis Null-X (außer das Blockende liegt selbst dahinter).' });
       hint(shc.body, 'Trapez-Keil (Rand − Wurzel) = k_t − k_r aus dem Abbrand je Rippe (cutKerf). '
         + 'Blockhöhe muss beide Schalen + Kern fassen.');
-    }
+    boolRow(shc.body, 'Spezieller Blockschnitt hinten', () => state.cfg.cutOrder === 'rearSpecial',
+      v => { state.cfg.cutOrder = v ? 'rearSpecial' : 'before'; buildSidebar(); render(); },
+      'Wählt im G-Code die Schnittreihenfolge „Spezieller Blockschnitt hinten“. Beim Ausschalten gilt „Blockschnitt vor Profilschnitt“. Der Schalenschnitt bleibt unverändert.');
+    const offsetInput = numRow(shc.body, 'Versatz des hinteren Schnitts (mm)',
+      () => state.cfg.rearSpecialOffset != null ? state.cfg.rearSpecialOffset : 5,
+      v => {
+        state.cfg.rearSpecialOffset = Math.max(0, v);
+        document.querySelectorAll('input[data-rear-special-offset]').forEach(input => {
+          if (input !== offsetInput) input.value = state.cfg.rearSpecialOffset;
+        });
+      },
+      { step: 1, min: 0, hint: 'Abstand von der hinteren Blockkante nach innen. Wird nur bei aktivem „Spezieller Blockschnitt hinten“ verwendet. Prüfe, dass der Schnitt nicht durch das Profil verläuft.' });
+    offsetInput.dataset.rearSpecialOffset = 'true';
     return shc;
   }
   function buildSidebarInner() {
@@ -2825,6 +2844,7 @@
       [['before', 'Blockschnitt vor Profilschnitt'],
        ['after',  'Blockschnitt nach Profilschnitt'],
        ['wrap',   'Blockschnitt während Profilschnitt'],
+       ['rearSpecial', 'Spezieller Blockschnitt hinten'],
        ['only',   'Nur Blockschnitt'],
        ['none',   'Ohne Blockschnitt']],
       () => state.cfg.cutOrder, v => { state.cfg.cutOrder = v; buildSidebar(); render(); },
