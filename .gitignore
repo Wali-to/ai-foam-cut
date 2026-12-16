@@ -3,6 +3,9 @@ lizenzen/
 Buchhaltung/
 build_profiles/
 build_profiles_electron/
+!build_profiles_electron/
+build_profiles_electron/*
+!build_profiles_electron/Restored.json
 *.key
 secrets*
 .dev.vars

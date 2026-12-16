@@ -77,6 +77,17 @@ Beide oeffnen ein Fenster: Funktionen anhaken, Version eintragen, bauen. Das
 Protokoll laeuft im Fenster mit, der Bau laesst sich abbrechen. Einstellungen
 lassen sich als Profil speichern und wieder laden.
 
+Das gespeicherte Profil `Restored` baut die reduzierte Fenster-Version ohne
+Schriften, Decals, Fräse, CAD-Bearbeitung, Ballastbox, Flugsimulator,
+Tragflächenständer, Formenbau, Rumpf-Module, Cockpit, Projektbibliothek und
+„Flugzeug gesamt". Im Build-Fenster das Profil laden; alternativ:
+
+```
+python build_tool_electron.py --cli --profile Restored --name "AI Foam Cut v2.16.0 Restored"
+```
+
+`npm run dist` verwendet dieses Profil nicht und packt weiterhin alle Module.
+
 Ohne Fenster geht es auch:
 
 ```
