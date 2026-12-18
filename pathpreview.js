@@ -40,6 +40,8 @@
     return mv;
   }
   const toMachine = (pts, ox, oy) => pts.map(p => ({ x: ox - p.x, y: p.y - oy }));
+  const rearCutFor = (bc, mode) => mode === 'rearSpecial' && bc
+    ? { ...bc.rear, l: bc.rear.l - (state.cfg.rearSpecialOffset ?? 5), r: bc.rear.r - (state.cfg.rearSpecialOffset ?? 5) } : bc && bc.rear;
 
   // Kerndesign (Profilschnitt des aktiven Segments). Bildet den ECHTEN Ablauf des
   // Kern-G-Codes nach (hotwire_gcode.js): Blockschnitt (vorne/hinten, kerf-kompen-
@@ -79,6 +81,9 @@
     const SC = state.cfg.shellCut ? App.shellCutGeom(cut, seg, proj) : null;
     const yBC = App.blockCutY ? App.blockCutY() : 0;          // unteres Ende der Blockschnitte (0 bzw. knapp unter angehobenem Block)
     let mode = state.cfg.cutOrder || (bc ? 'before' : 'none');
+    const specialRear = mode === 'rearSpecial' && !!bc;
+    const rearCut = rearCutFor(bc, mode);
+    if (mode === 'rearSpecial') mode = bc ? 'before' : 'none';
     if (spl && mode === 'none') mode = 'before';   // geteilter Kern: Trennfuge = Blockschnitt
     if (mode === 'wrap' && !bc) mode = 'before';
 
@@ -128,7 +133,7 @@
       returnFromSafe();
     } else if (shellMerged) {
       goSafeAtOrigin();
-      emitBlockAt(bc.rear);
+      emitBlockAt(rearCut);
       emitBlockAt(bc.front);
       go(P(mx(bc.front.l) + SC.preF, safeY, mx(bc.front.r) + SC.preF, safeY), true); // Abstand vor die Blockvorderkante
       go(P(mx(bc.front.l) + SC.preF, my(SC.top.l), mx(bc.front.r) + SC.preF, my(SC.top.r)), true); // vor dem Block runter
@@ -142,10 +147,10 @@
     } else if (mode === 'before' && bc) {
       goSafeAtOrigin();
       emitBlockAt(bc.front);
-      go(P(mx(bc.rear.l), safeY, mx(bc.rear.r), safeY), true);
-      go(P(mx(bc.rear.l), yBC, mx(bc.rear.r), yBC), false);       // hinteres Blockende auf Null (Schnitt)
-      go(P(mx(bc.rear.l), my(L[0].y), mx(bc.rear.r), my(R[0].y)), false); // hoch auf Profilanfang
-      go(P(mx(L[0].x), my(L[0].y), mx(R[0].x), my(R[0].y)), true);        // horizontal zum Profilanfang
+      go(P(mx(rearCut.l), safeY, mx(rearCut.r), safeY), true);
+      go(P(mx(rearCut.l), yBC, mx(rearCut.r), yBC), false);       // hinteres Blockende auf Null (Schnitt)
+      go(P(mx(rearCut.l), my(L[0].y), mx(rearCut.r), my(R[0].y)), false); // hoch auf Profilanfang
+      go(P(mx(L[0].x), my(L[0].y), mx(R[0].x), my(R[0].y)), !specialRear); // horizontal zum Profilanfang
       contour();
       go(P(0, my(L[last].y), 0, my(R[last].y)), true);
       go(P(0, 0, 0, 0), true);
@@ -199,9 +204,11 @@
     const SC = state.cfg.shellCut ? App.shellCutGeom(cut, seg, proj) : null;
     const yBC = App.blockCutY ? App.blockCutY() : 0;          // unteres Ende der Blockschnitte (0 bzw. knapp unter angehobenem Block)
     let mode = state.cfg.cutOrder || (bc ? 'before' : 'none');
+    const rearCut = rearCutFor(bc, mode);
+    if (mode === 'rearSpecial') mode = bc ? 'before' : 'none';
     if (spl && mode === 'none') mode = 'before';   // geteilter Kern: Trennfuge = Blockschnitt
     if ((mode === 'wrap' && (!bc || stackN > 1)) || (mode !== 'none' && mode !== 'after' && !bc)) mode = bc ? 'before' : 'none';
-    const nearB = bc ? (front ? bc.front : bc.rear) : null, farB = bc ? (front ? bc.rear : bc.front) : null;
+    const nearB = bc ? (front ? bc.front : rearCut) : null, farB = bc ? (front ? rearCut : bc.front) : null;
     const farF = front ? bb.rear : bb.front;
     const mv = [], P = (lx, ly, rx, ry) => ({ lx, ly, rx, ry });
     let cur = P(0, 0, 0, 0);

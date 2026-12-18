@@ -115,6 +115,12 @@
     //  'before' Blockschnitt VOR Profilschnitt   'after' Blockschnitt NACH Profilschnitt
     //  'only'   nur Blockschnitt (kein Profil)    'none'  ohne Blockschnitt (horizontale Anfahrt)
     let mode = opt.cutMode || (bc ? 'before' : 'none');
+    const specialRear = mode === 'rearSpecial' && !!bc;
+    const rearOffset = opt.rearSpecialOffset != null ? opt.rearSpecialOffset : 5;
+    const rearCut = specialRear
+      ? { ...bc.rear, l: bc.rear.l - rearOffset, r: bc.rear.r - rearOffset }
+      : bc && bc.rear;
+    if (mode === 'rearSpecial') mode = bc ? 'before' : 'none';
 
     let totalTime = 0, totalFoam = 0;
 
@@ -156,7 +162,7 @@
     }
     // Eigene Beschriftung je Seite möglich (bc.*.label, z. B. Trennfuge beim geteilten Kern).
     function emitBlockFront() { if (bc) emitBlockAt(bc.front, bc.front.label || 'Blockvorderkante'); }
-    function emitBlockRear()  { if (bc) emitBlockAt(bc.rear,  bc.rear.label || 'hinteres Blockende'); }
+    function emitBlockRear()  { if (bc) emitBlockAt(rearCut, rearCut.label || 'hinteres Blockende'); }
     // Von Null hoch auf Sicherheitshöhe — MAX.
     function goSafeAtOrigin() { em(`G1 ${ax.x}${f(0)} ${ax.y}${f(safeY)} ${ax.u}${f(0)} ${ax.v}${f(safeY)} F${maxMove.toFixed(0)} ; von Null hoch auf Sicherheitshöhe (max)`); }
 
@@ -446,7 +452,7 @@
       // Blockschnitt-Positionen (bc, kerf-kompensiert) und Blockflächen (bb) je Seite,
       // Profil-/Turmkoordinaten wie L/R. Maschinen-X als Zahl über mXn.
       const bb = opt.blockBox || bc || null;
-      const nearB = bc ? (front ? bc.front : bc.rear) : null, farB = bc ? (front ? bc.rear : bc.front) : null;
+      const nearB = bc ? (front ? bc.front : rearCut) : null, farB = bc ? (front ? rearCut : bc.front) : null;
       const nearF = bb ? (front ? bb.front : bb.rear) : null, farF = bb ? (front ? bb.rear : bb.front) : null;
       const mXn = v => (sx > 0 ? v - ox : ox - v);
       const beforeNear = (l, r) => !nearF || (mXn(l.x) < mXn(nearF.l) - 1e-6 && mXn(r.x) < mXn(nearF.r) - 1e-6);   // zwischen Null und naher Blockfläche (Luft)
@@ -682,16 +688,16 @@
       // Hinteres Blockende schneiden, danach NICHT auf Sicherheitshöhe zurück:
       // aus der Tiefe direkt bis auf die Höhe der oberen EL-Verlängerung
       // steigen — dort beginnt der Profilschnitt.
-      gBlock0(fx(bc.rear.l), safeY, fx(bc.rear.r));            // horizontal zum hinteren Blockende
-      gBlock1(fx(bc.rear.l), yBC, fx(bc.rear.r), 'vertikal auf Null (hinteres Blockende)');
+      gBlock0(fx(rearCut.l), safeY, fx(rearCut.r));            // horizontal zum hinteren Blockende
+      gBlock1(fx(rearCut.l), yBC, fx(rearCut.r), 'vertikal auf Null (hinteres Blockende)');
       if ((opt.meltDwell || 0) > 0) em('G4 P' + opt.meltDwell + ' ; ' + T('am Nullpunkt verweilen (durchschmelzen)'));
       // Zuerst senkrecht (am hinteren Blockende) auf die Höhe des Profilanfangs,
       // dann horizontal an den Profilanfang — nicht schräg.
-      em(`G1 ${ax.x}${fx(bc.rear.l)} ${ax.y}${fy(L[0].y)} ${ax.u}${fx(bc.rear.r)} ${ax.v}${fy(R[0].y)} F${feed.toFixed(0)} ; vertikal hoch auf Höhe des Profilanfangs (im Blockschnitt, Schnittvorschub)`);
+      em(`G1 ${ax.x}${fx(rearCut.l)} ${ax.y}${fy(L[0].y)} ${ax.u}${fx(rearCut.r)} ${ax.v}${fy(R[0].y)} F${feed.toFixed(0)} ; vertikal hoch auf Höhe des Profilanfangs (im Blockschnitt, Schnittvorschub)`);
       }
       // Der Draht steht im Schnittspalt des hinteren Blockendes: liegt der Profilanfang
       // im Block, ist die ganze Fahrt dorthin im Material -> Schnittvorschub.
-      if (leadThrough(L[0], R[0], 0))
+      if ((!shellMerged && specialRear) || leadThrough(L[0], R[0], 0))
         em(`G1 ${ax.x}${fx(L[0].x)} ${ax.y}${fy(L[0].y)} ${ax.u}${fx(R[0].x)} ${ax.v}${fy(R[0].y)} F${capF(feed).toFixed(0)} ; ` + T('horizontal durch den Abstand hinten zur Form (Schnittvorschub)'));
       else
       em(`G1 ${ax.x}${fx(L[0].x)} ${ax.y}${fy(L[0].y)} ${ax.u}${fx(R[0].x)} ${ax.v}${fy(R[0].y)} F${airF.toFixed(0)} ; horizontal zum Profilanfang (außerhalb Block, max)`);

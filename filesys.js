@@ -1900,6 +1900,7 @@
     ['negStegeOn', 'negStegeList', 'negStegeGap', 'negStegeOnly'].forEach(k => {
       const v = PROJECT_DEFAULTS.cfg[k]; state.cfg[k] = (v && typeof v === 'object') ? JSON.parse(JSON.stringify(v)) : v;
     });
+    state.cfg.rearSpecialOffset = PROJECT_DEFAULTS.cfg.rearSpecialOffset;
     if (d.cfg) for (const k in d.cfg) if (MACHINE_KEYS.indexOf(k) < 0 && k !== 'formView' && k !== 'formCutOn') state.cfg[k] = d.cfg[k];   // formView/formCutOn: Ansicht, nicht Projekt
     state.cfg.formCutOn = false;   // Schnittansicht startet immer deaktiviert
     // Entfernter EL-Modus „Skelett-Keil" -> auf „Horizontal" migrieren.

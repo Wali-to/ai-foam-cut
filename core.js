@@ -202,7 +202,8 @@
       // grblHAL/FluidNC/LinuxCNC, Nummer in relayP) | 'custom' (relayOn/relayOff).
       relayOut: false, relayPin: 'm7', relayP: 0, relayOn: 'M7', relayOff: 'M9', relayMode: 'wire',
       cutDir: 'rear',                     // Schnittrichtung Kern: 'rear' (von hinten, Nase vorne) | 'front' (von vorne, Nase zum Nullpunkt; Ober-/Unterseite je Nase → Endleiste)
-      cutOrder: 'none',                   // Schnittreihenfolge: 'before' | 'after' | 'wrap' | 'only' | 'none'
+      cutOrder: 'none',                   // Schnittreihenfolge: 'before' | 'after' | 'wrap' | 'only' | 'none' | 'rearSpecial'
+      rearSpecialOffset: 5,
       cutSides: 'both',                   // Profilseiten: 'both' | 'top' (nur Oberseite) | 'bottom' (nur Unterseite)
       profileDir: 'top',                  // Profil-Schnittrichtung: 'top' (Oberseite zuerst) | 'bottom' (Unterseite zuerst)
       leStyle: 'x', leAngle: 45,   // NL-Art + Winkel (Längen je Segment)

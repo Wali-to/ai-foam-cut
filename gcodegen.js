@@ -43,6 +43,7 @@
       meltDwell: +state.material.meltDwell || 0,
       blockCutY: App.blockCutY(),
       cutMode: state.cfg.cutOrder,
+      rearSpecialOffset: state.cfg.rearSpecialOffset,
       profileDir: state.cfg.profileDir,
       // Schnittrichtung „von vorne" (Nase zum Nullpunkt, zwei Züge Nase → Endleiste).
       cutDir: cutFrontOn ? 'front' : 'rear',

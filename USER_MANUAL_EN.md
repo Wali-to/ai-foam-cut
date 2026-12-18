@@ -415,6 +415,14 @@ Machine parameters (sidebar) and control/connection (view on the right).
 **Group "Cut, block and spars":**
 - **Cut order** – *block cut before profile cut* / *… after …* / *block cut only*
   / *no block cut*.
+  *Special rear block cut* follows the *block cut before profile cut* sequence,
+  but places the rear vertical cut farther inside the block by the adjustable offset
+  (default 5 mm, saved per wing). Check that the cut does not pass through the airfoil.
+  The matching checkbox in the core-design shell-cut panel selects this order;
+  turning it off selects *block cut before profile cut*. It does not change
+  whether the upper and lower shells are cut.
+  When the foam block is visible, the profile view marks the cut with vertical
+  lines: solid at the root and dashed at the tip.
 - **Wing** – which segment as G-code ("All" = one file with all).
 - **Speed outside block** – approach/retract moves in air: *maximum* / *same as
   cut* / *free choice*.

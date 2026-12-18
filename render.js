@@ -1652,6 +1652,35 @@
       }
       ctx.setLineDash([]);
     }
+    let specialRearShown = false;
+    if (state.activeTab === 'core' && cfgBlock && state.cfg.cutOrder === 'rearSpecial' && (shR || shT)) {
+      const split = App.coreSplitFor ? App.coreSplitFor(cut, s, idx, pr) : null;
+      const bc = split ? (split.err ? null : split.bc) : App.blockCutGeom(cut, s, pr);
+      if (bc) {
+        const rot = pr.sweepRot;
+        const local = (x, z) => rot
+          ? SweepRot.rotXZ(x, z - (rot.dz || 0), -rot.angleRad, rot.pivot.x, rot.pivot.z)
+          : { x, z };
+        const offset = state.cfg.rearSpecialOffset ?? 5;
+        const a = local(bc.rear.l - offset, 0), b = local(bc.rear.r - offset, state.cfg.machineWidth);
+        const dz = b.z - a.z;
+        if (Math.abs(dz) > 1e-9) {
+          const at = z => a.x + (b.x - a.x) * (z - a.z) / dz;
+          const vline = (x, dash) => {
+            ctx.setLineDash(dash);
+            poly(ctx, V, [{ x, y: cy - bh / 2 }, { x, y: cy + bh / 2 }], false);
+            ctx.stroke();
+          };
+          ctx.strokeStyle = App.PAL.kerf; ctx.lineWidth = 1.8;
+          if (shR) vline(at(pr.zRoot), []);
+          if (shT) vline(at(pr.zTip), [6, 4]);
+          ctx.setLineDash([]);
+          specialRearShown = true;
+        } else {
+          console.error('Spezieller Blockschnitt: Schnittposition in der Profilebene nicht darstellbar.');
+        }
+      }
+    }
     // Profilmittellinie (Skelettlinie) als Konstruktionshilfe — an der Endleiste
     // endend (kein Auslauf über die EL hinaus).
     const meanLine = pts => {
@@ -1831,6 +1860,7 @@
       leg.push(L(App.PAL.shellCut || '#5bd6c8', T('Schalenschnitt: Trennebene Ober-/Unterschale (Nennlage)'), dashFor('shellCut', []), 'line', 1.4));
       if (cfgKerf) leg.push(kerfLeg(L(App.PAL.kerf, T('Schalenschnitt inkl. Abbrand (Drahtweg)'), dashFor('kerf', []), 'line', 1.4), 'core'));
     }
+    if (specialRearShown) leg.push(L(App.PAL.kerf, T('Spezieller Blockschnitt hinten (Drahtweg)'), [], 'line', 1.8));
     if (spurOn && (shR || shT)) {
       const ki = pr.kerfInfo || {};
       let ktxt;
@@ -2705,7 +2735,9 @@
     const la = at && App.negLatteEdges && App.negLatteEdges(at.idx, at.rib);
     if (la) {   // nur die gewählte(n) Seite(n) — die andere bleibt wie ohne Latte
       if (la.sf) Object.assign(base, { ovF: la.f + la.clear, edgeF: la.f, latteF: true });
+      else Object.assign(base, { ovF: la.fixedF + la.clear, edgeF: la.fixedF, latteF: true });
       if (la.sr) Object.assign(base, { ovR: la.r + la.clear, edgeR: la.r, latteR: true });
+      else Object.assign(base, { ovR: la.fixedR + la.clear, edgeR: la.fixedR, latteR: true });
       base.latte = true;
     }
     return Object.assign({}, geom, base);
