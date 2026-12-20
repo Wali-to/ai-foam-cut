@@ -1182,8 +1182,8 @@
     "nach außen, in die Schale": "outwards, into the skin",
     "X-Schlaufe unplausibel: die horizontale Strecke ist kleiner als der Abbrand — die beiden waagrechten Linien fallen nach dem Abbrand-Versatz zusammen, aus dem X wird ein V.":
       "X-loop implausible: the parallel leg is smaller than the kerf — the two horizontal lines collapse after the kerf offset, the X turns into a V.",
-    "X-Schlaufe unplausibel: die Schlaufe ist um ein Vielfaches höher als die Rippe. Blockzugabe NL kleiner/proportional wählen, horizontale Strecke vergrößern oder „Schnittverlängerung immer über Block\" ausschalten.":
-      "X-loop implausible: the loop is many times taller than the rib. Reduce the LE block allowance (or make it proportional), enlarge the parallel leg, or switch off \"cut extension always beyond block\".",
+    "X-Schlaufe unplausibel: die Schlaufe ist um ein Vielfaches höher als die Rippe. Blockzugabe NL verkleinern, horizontale Strecke vergrößern oder „Schnittverlängerung immer über Block\" ausschalten.":
+      "X-loop implausible: the loop is many times taller than the rib. Reduce the LE block allowance, enlarge the parallel leg, or switch off \"cut extension always beyond block\".",
     "horizontale Strecke": "horizontal leg",
     "Schlaufenhöhe": "loop height",
     "Rippendicke": "rib thickness",
