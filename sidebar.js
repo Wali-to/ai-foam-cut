@@ -2179,10 +2179,6 @@
     });
     hint(ps.body, 'Leer = nur aktives Segment. Das aktive Segment wird farblich hervorgehoben.');
     side.appendChild(ps.g);
-    // Zweite Anzeige ganz unten im Kerndesign — beide Schalenschnitt-Menüs
-    // verwenden dieselbe gemeinsame Einstellung und bleiben synchron.
-    side.appendChild(shellCutsGroup().g);
-
     // Menü-Reihenfolge im Reiter „Tragflächendesigner":
     //   Import · Segmente · Segment hinzufügen ·
     //   Profilhöhenausrichtung · Globale Pfeilung · Holmausschnitte ·
