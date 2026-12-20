@@ -1363,29 +1363,6 @@
     }
   }
 
-  // Knopfzeile „für alle Segmente": setzt die genannten Verlängerungen von der
-  // Wurzel bis zur Außenrippe des letzten Segments auf KONSTANT (überall der
-  // Wurzelwert von Segment 1, proportional aus) oder PROPORTIONAL zur Sehne
-  // (proportional an in jedem Segment; die Wurzelwerte folgen der Kette
-  // Außenwert Vorsegment = Wurzelwert Folgesegment).
-  function chainRow(body, fields, what) {
-    const r = document.createElement('div'); r.className = 'row';
-    const l = document.createElement('label'); l.textContent = T(what) + ' ' + T('für alle Segmente');
-    const wrap = document.createElement('div');
-    const base = state.segments[0] || {};
-    wrap.appendChild(mkMini(T('konstant'), () => {
-      state.segments.forEach(s => fields.forEach(f => { s[f.prop] = false; s[f.tip] = +base[f.root] || 0; }));
-      buildSidebar(); render();
-    }));
-    wrap.appendChild(mkMini(T('proportional'), () => {
-      state.segments.forEach(s => fields.forEach(f => { s[f.prop] = true; }));
-      buildSidebar(); render();
-    }));
-    r.appendChild(l); r.appendChild(wrap); body.appendChild(r);
-    hint(body, 'Konstant: von der Wurzel bis zur Außenrippe des letzten Segments überall der Wurzelwert von Segment 1. '
-      + 'Proportional: in jedem Segment proportional zur Sehne, die Wurzelwerte folgen dem Außenwert des Vorsegments.');
-  }
-
   function segmentCutCard(seg, idx) {
     const card = segCard(idx); const box = card.body;
     if (App.matFree && App.matFree() && mfSegMode(false)) mfHeightRow(box, false, idx, 'Blockhöhe (mm)');
@@ -1407,7 +1384,6 @@
     extTriple(box, seg, ratio, ro, { root: 'bLE', tip: 'bLETip', prop: 'bLEProp' },
       { root: rl('Blockzugabe NL Wurzel (mm)'), tip: 'Blockzugabe NL außen (mm)', prop: 'Blockzugabe NL außen proportional zur Sehne' },
       { step: 1, hideProp: true }, rRO, xR);
-    if (state.segments.length > 1) chainRow(box, [{ root: 'bLE', tip: 'bLETip', prop: 'bLEProp' }], 'Blockzugabe NL');
     subhead(box, 'Schnittverlängerung NL', '#9aa7b4');
     hint(box, 'Art, Winkel und „über Block" gelten für alle Segmente dieser Tragfläche; die Längen je Segment.');
     leArtRows(box);
@@ -1424,7 +1400,6 @@
       const linkA = {}, linkB = {};
       if (state.cfg.leStyle !== 'x') {
         extTriple(box, seg, ratio, ro, kA, lA, { step: 1, hideProp: true }, rRO, xR);
-        if (state.segments.length > 1) chainRow(box, [kA], 'Schnittverlängerung NL');
       } else {
         // Warnbox „X-Schlaufe unplausibel" — LIVE beim Tippen aktualisiert (ohne
         // Sidebar-Neubau, damit die Eingabe nicht abbricht).
@@ -1436,7 +1411,7 @@
           if (rep.some(r => r.kind === 'B'))
             warn(xWarnBox, 'X-Schlaufe unplausibel: die horizontale Strecke ist kleiner als der Abbrand — die beiden waagrechten Linien fallen nach dem Abbrand-Versatz zusammen, aus dem X wird ein V.');
           if (rep.some(r => r.kind === 'H'))
-            warn(xWarnBox, 'X-Schlaufe unplausibel: die Schlaufe ist um ein Vielfaches höher als die Rippe. Blockzugabe NL kleiner/proportional wählen, horizontale Strecke vergrößern oder „Schnittverlängerung immer über Block" ausschalten.');
+            warn(xWarnBox, 'X-Schlaufe unplausibel: die Schlaufe ist um ein Vielfaches höher als die Rippe. Blockzugabe NL verkleinern, horizontale Strecke vergrößern oder „Schnittverlängerung immer über Block" ausschalten.');
           rep.forEach(r => hint(xWarnBox, r.txt));
         };
         xRefresh = refreshXWarn;
@@ -1444,7 +1419,6 @@
         extTriple(box, seg, ratio, ro, kB, lB, { step: 1, hideProp: true }, rRO, refreshXWarn, 'root', linkB);
         extTriple(box, seg, ratio, ro, kA, lA, { step: 1, hideProp: true, hideTip: true }, rRO, xR, 'tip', linkA);
         extTriple(box, seg, ratio, ro, kB, lB, { step: 1, hideProp: true }, rRO, refreshXWarn, 'tip', linkB);
-        if (state.segments.length > 1) chainRow(box, [kA, kB], 'Schnittverlängerung NL');
         box.appendChild(xWarnBox);
         refreshXWarn();
       }
