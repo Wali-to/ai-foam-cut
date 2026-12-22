@@ -127,7 +127,7 @@
       // Schnittverlängerungen (Draht-Weg): je Wurzel/außen + proportional.
       leExt: 8, leExtTip: 8, leExtProp: false,      // X-Schlaufe: Schräge (A)
       leExt2: 12, leExt2Tip: 12, leExt2Prop: false, // X-Schlaufe: parallel (B)
-      teExt: 20, teExtTip: 20, teExtProp: false,    // EL: horizontaler Steg in Sehnenrichtung
+      teExt: 20, teExtTip: 20, teExtProp: false, teExtRoot: null, // EL: horizontaler Steg; optional eigener Wurzelwert
       // Styroporblock je Segment: Länge in Spannweite = Segment-Spannweite (auto).
       // Sehnen-Ausdehnung über Verlängerung vor der Nase / hinter der Endleiste,
       // getrennt für Wurzel- und Außenprofil. Außen wahlweise absolut (…Tip) oder

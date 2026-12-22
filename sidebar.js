@@ -306,7 +306,14 @@
     link = link || {};
     const fin = () => { if (after) after(); };
     if (part === 'tip') { extTipRows(); return; }
-    if (rootRO) {
+    if (rootRO && opt.rootOverride) {
+      if (opt.rootHint) hint(body, opt.rootHint);
+      const rootOpt = Object.assign({}, opt);
+      delete rootOpt.rootOverride; delete rootOpt.rootHint;
+      numRow(body, labels.root, () => seg[opt.rootOverride] != null ? seg[opt.rootOverride] : seg[keys.root], v => {
+        seg[opt.rootOverride] = v; seg[keys.root] = v; fin();
+      }, rootOpt);
+    } else if (rootRO) {
       // Ab Segment 2: Wurzelwert kommt vom Vorsegment (gemeinsamer Stoß) und
       // ist nicht editierbar — analog zum geteilten Profil im Tragflächendesigner.
       if (opt.hideRoot && !seg[keys.prop]) return;
@@ -1434,8 +1441,10 @@
     teArtRows(box);
     hint(box, 'Steg hinter der Endleiste — darf über den Block hinausragen.');
     extTriple(box, seg, ratio, ro, { root: 'teExt', tip: 'teExtTip', prop: 'teExtProp' },
-      { root: rl('Schnittverl. EL Wurzel (mm)'), tip: 'Schnittverl. EL außen (mm)', prop: 'Schnittverl. EL außen proportional' },
-      { step: 1, hideProp: true }, rRO);
+      { root: 'Schnittverl. EL Wurzel (mm)', tip: 'Schnittverl. EL außen (mm)', prop: 'Schnittverl. EL außen proportional' },
+      { step: 1, hideProp: true,
+        rootOverride: rRO ? 'teExtRoot' : null,
+        rootHint: rRO ? 'Eigener Wurzelwert dieses Segments. Bei älteren Projekten ohne eigenen Wert wird der Außenwert des Vorsegments verwendet.' : '' }, rRO);
     return card.box;
   }
   function mkMini(txt, cb) {

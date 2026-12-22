@@ -85,6 +85,7 @@
     inner.twistRef = +(rootTR + (tipTR - rootTR) * t).toFixed(4);   // Drehpunkt am Teilungsstoß interpolieren
     inner.hingePctTip = +midHinge.toFixed(2);
     outer.hingePct = +midHinge.toFixed(2);
+    delete outer.teExtRoot;
     inner.sweep = +(seg.sweep * t).toFixed(3);
     outer.sweep = +(seg.sweep - inner.sweep).toFixed(3);
     if (seg.dihMode === 'mm') {
@@ -105,22 +106,25 @@
     { r: 'bTE', t: 'bTETip', p: 'bTEProp' },
     { r: 'leExt', t: 'leExtTip', p: 'leExtProp' },
     { r: 'leExt2', t: 'leExt2Tip', p: 'leExt2Prop' },
-    { r: 'teExt', t: 'teExtTip', p: 'teExtProp' }
+    { r: 'teExt', t: 'teExtTip', p: 'teExtProp', rootOverride: 'teExtRoot' }
   ];
   // Wirksamer Außenwert eines Segments (wie in blockExt/projectCut).
   function extEffTip(seg, rootChord, tipChord, f) {
     const ratio = rootChord ? tipChord / rootChord : 1;
     return seg[f.p] ? (seg[f.r] || 0) * ratio : (seg[f.t] || 0);
   }
-  // Wurzelwerte der Zugaben werden — analog zum Profil — vom Vorsegment
-  // übernommen: Wurzel von Segment k = wirksamer Außenwert von Segment k-1
-  // (gemeinsamer Stoß). Nur das erste Segment hat eigene Wurzelwerte.
+  // Wurzelwerte werden vom Vorsegment übernommen, außer ein Segment hat einen
+  // expliziten teExtRoot für einen unabhängigen Endleisten-Schnittwert.
   function inheritRootExtensions() {
     for (let k = 1; k < state.segments.length; k++) {
       const prev = state.segments[k - 1];
       const prc = k - 1 === 0 ? state.root.chord : state.segments[k - 2].chord;
       const ptc = prev.chord;
-      EXT_FIELDS.forEach(f => { state.segments[k][f.r] = +extEffTip(prev, prc, ptc, f).toFixed(3); });
+      EXT_FIELDS.forEach(f => {
+        const seg = state.segments[k];
+        if (f.rootOverride && seg[f.rootOverride] != null) seg[f.r] = +seg[f.rootOverride];
+        else seg[f.r] = +extEffTip(prev, prc, ptc, f).toFixed(3);
+      });
     }
   }
   // Rippenkontur der Schnittrippen (Methode/Toleranz, cfg.rib*) für Wing.build.
