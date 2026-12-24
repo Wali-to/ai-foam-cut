@@ -391,8 +391,8 @@
       if (stegeOn) { stR = App.stegePieces(cR); stT = App.stegePieces(cT); }
       else { coresR.push(cR); coresT.push(cT); }
     }
-    const root = App.negShell(rPts, App.negRibGeom(geom, blockCy, coresR, cut.root.chord, supOffsets, stR, { idx, rib: 'root' }));
-    const tip = App.negShell(tPts, App.negRibGeom(geom, blockCy, coresT, cut.tip.chord, supOffsets, stT, { idx, rib: 'tip' }));
+    const { root, tip } = App.negShellPair(rPts, App.negRibGeom(geom, blockCy, coresR, cut.root.chord, supOffsets, stR, { idx, rib: 'root' }),
+      tPts, App.negRibGeom(geom, blockCy, coresT, cut.tip.chord, supOffsets, stT, { idx, rib: 'tip' }));
     // Von Hand bearbeiteter Schnittverlauf (Punkte-Editor): ersetzt die Nennbahn.
     const negOv = state.negEdit[idx];
     if (negOv) { root.path = negOv.root.map(p => ({ x: p.x, y: p.y })); tip.path = negOv.tip.map(p => ({ x: p.x, y: p.y })); }
