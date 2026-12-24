@@ -2253,12 +2253,13 @@
     // SKELETTLINIE (Profilmittellinie) hinter der EL — dieselbe Tangente (LSQ über
     // die letzten Skelettpunkte) wie beim EL-Steg „Entlang Skelettlinie" im Kern-
     // design. teSlope = dy/dx dieser Tangente; atBR(p) liefert den Punkt an der
-    // Blockhinterkante xBR auf der Verlängerung durch p (gilt für Schalen, Kern,
-    // Stege und Stützstoff-Flächen gleichermaßen -> eine gemeinsame Fugenrichtung).
+    // Blockhinterkante oder am längeren Luftweg auf der Verlängerung durch p.
+    // Das gilt für Schalen, Kern, Stege und Stützstoff-Flächen gleichermaßen.
     const xTE = (pts[0].x + pts[pts.length - 1].x) / 2;
     const teSlope = ((geom.teStyle === 'skeleton' || geom.teStyle === 'chord') && window.HotWire && HotWire.skelTeSlope)
       ? HotWire.skelTeSlope(pts, iLE) : 0;
-    const atBR = p => ({ x: xBR, y: p.y + teSlope * (xBR - p.x) });
+    const cutBR = geom.cutBR != null ? geom.cutBR : xBR;
+    const atBR = p => ({ x: cutBR, y: p.y + teSlope * (cutBR - p.x) });
     const path = [];
     const noseApex = [];   // doppelt besuchte Kern-Nasenspitzen (Index im path)
     const supNose = [];    // Nasen-Ecken der Stützstoff-Flächen (Fläche↔Blockvorderkante)
@@ -2267,7 +2268,7 @@
     // (Anfahrt hinten am Block auf EL-Höhe, Oberseiten, Nasen-Schlaufe, Unterseiten,
     // hinten raus; der Schließzug läuft an der Block-Hinterkante hoch).
     if (geom.stegeOnly && geom.stege && geom.stege.length && App.stegeEmit) {
-      const ap = App.stegeEmit(path, geom.stege, xBR, xBL, Math.max(geom.noseExt || 0, 0) / 2, teSlope);
+      const ap = App.stegeEmit(path, geom.stege, cutBR, xBL, Math.max(geom.noseExt || 0, 0) / 2, teSlope);
       if (ap) noseApex.push(ap);
       return { path, noseApex, supNose, stegRanges: ap && ap.ranges, cy: blockCy, ownCy, geom, xL, xT, xBL, xBR, yBot, yTop, s2, yLE, yTE, xTE, teSlope, block: rect(xBL, yBot, xBR, yTop) };
     }
@@ -2284,7 +2285,7 @@
     const emitCores = () => {
       // Kern in Stege zerlegt (stege.js): die Steg-Bahn ersetzt die Kern-Schlaufe.
       if (geom.stege && geom.stege.length && App.stegeEmit) {
-        const ap = App.stegeEmit(path, geom.stege, xBR, xBL, Math.max(geom.noseExt || 0, 0) / 2, teSlope);
+        const ap = App.stegeEmit(path, geom.stege, cutBR, xBL, Math.max(geom.noseExt || 0, 0) / 2, teSlope);
         if (ap) { noseApex.push(ap); stegRanges = ap.ranges; }
         return;
       }
@@ -2375,6 +2376,17 @@
       frontIdx: 2,   // Bahnpunkt (xBL, yLE+s2): Ende der Blockvorderkante oben (Station für die Nasen-Schlaufe)
       block: rect(xBL, yBot, xBR, yTop)
     };
+  }
+  function negShellPair(rPts, rGeom, tPts, tGeom) {
+    let root = negShell(rPts, rGeom), tip = negShell(tPts, tGeom);
+    if (!(rGeom.latte && tGeom.latte && state.cfg.negLatte && state.cfg.negLatte.equalRear)) return { root, tip };
+    const rScale = Math.hypot(1, root.teSlope), tScale = Math.hypot(1, tip.teSlope);
+    const length = Math.max((root.xBR - root.xTE) * rScale, (tip.xBR - tip.xTE) * tScale);
+    const rEnd = Math.max(root.xBR, root.xTE + length / rScale);
+    const tEnd = Math.max(tip.xBR, tip.xTE + length / tScale);
+    root = negShell(rPts, Object.assign({}, rGeom, { cutBR: rEnd }));
+    tip = negShell(tPts, Object.assign({}, tGeom, { cutBR: tEnd }));
+    return { root, tip };
   }
   /* Miterpunkt der Kern-Nasenspitze (nach VORNE, kleineres x) für den gegebenen
    * kerf-Versatz — dieselbe Winkelhalbierenden-Rechnung wie in HotWire.offsetPath.
@@ -3050,8 +3062,8 @@
       if (stegeOn) { stR = App.stegePieces(cR); stT = App.stegePieces(cT); }
       else { coresR.push(cR); coresT.push(cT); }
     }
-    const root = negShell(rPts, negRibGeom(geom, blockCy, coresR, cut.root.chord, supOffsets, stR, { idx, rib: 'root' }));
-    const tip = negShell(tPts, negRibGeom(geom, blockCy, coresT, cut.tip.chord, supOffsets, stT, { idx, rib: 'tip' }));
+    const { root, tip } = negShellPair(rPts, negRibGeom(geom, blockCy, coresR, cut.root.chord, supOffsets, stR, { idx, rib: 'root' }),
+      tPts, negRibGeom(geom, blockCy, coresT, cut.tip.chord, supOffsets, stT, { idx, rib: 'tip' }));
     // Von Hand bearbeiteter Schnittverlauf (Punkte-Editor): ersetzt die Nennbahn
     // dieser Schale. Nur die Bahn (.path) wird getauscht — Block/Bemaßung bleiben
     // aus der abgeleiteten Geometrie. Bei Override entfällt das Nasen-Enthaken.
@@ -3363,7 +3375,7 @@
   Object.assign(App, { applyNegSplit, setupNegSplit, setupNegElevPick });
   Object.assign(App, { exportSweepCmpDxf, fitCanvas, grid, hexA, kerfBand, kerfColor, kerfColorbar, kerfLeg, kerfTrueSet, makeDraggable, makeSplitDraggable });
   Object.assign(App, { makeView, nav, negBaseRibPts, negBlockCy, negChordMidY, negCoreContour, negDeloopSync, negKerf, negMatBlock });
-  Object.assign(App, { negDirectPath, negEdgeCuts, negNoseMiter, negOvMode, negOvSeg, negOvSegVals, negParallelOffset, negRefChord, negRibGeom, negRibPts, negShell, negShellOffset, negSnapNoseApex });
+  Object.assign(App, { negDirectPath, negEdgeCuts, negNoseMiter, negOvMode, negOvSeg, negOvSegVals, negParallelOffset, negRefChord, negRibGeom, negRibPts, negShell, negShellPair, negShellOffset, negSnapNoseApex });
   Object.assign(App, { negSpeedGaps, negSupportOffsets, niceStep, openSweepCmp, pointInPoly, poly, polyKerf, profNavKey });
   Object.assign(App, { rect, render, renderMaterial, renderNeg, renderProfEdit, renderSweepCmp });
   Object.assign(App, { renderSeg3D, renderSeg3DWin, seg3dOpen, seg3dClose, seg3dIsOpen, seg3dWire, wingSeg3DList, seg3dSnapAxis, seg3dGizmoHit, seg3dPickModel, seg3dCam: () => seg3d });
