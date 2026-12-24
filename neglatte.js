@@ -14,7 +14,7 @@
   const App = (window.App = window.App || {});
   const { T, state } = App;
 
-  const DEF = { on: false, sides: 'both', shape: 'trap', minF: 20, minR: 10, clear: 5, kerf: 'speed' };
+  const DEF = { on: false, sides: 'both', shape: 'trap', minF: 20, minR: 10, clear: 5, kerf: 'speed', equalRear: false };
   function cfgL() {
     const c = state.cfg;
     if (!c.negLatte || typeof c.negLatte !== 'object') c.negLatte = Object.assign({}, DEF);
@@ -141,6 +141,9 @@
       nr('Mindestüberstand vorne / Nase (mm)', 'minF', 'Kleinster Abstand Profilnase → Latte an irgendeiner Rippe.');
       nr('Mindestüberstand hinten / Endleiste (mm)', 'minR', 'Kleinster Abstand Endleiste → Latte an irgendeiner Rippe.');
       nr('Schnittverlängerung über Latte hinaus (mm)', 'clear', 'So weit läuft die Schnittverlängerung (Trennschnitt der Schalen) über den Schalenrand hinaus.');
+      boolRow(g.body, 'Auslauf an der Endleiste angleichen', () => !!L.equalRear,
+        v => { L.equalRear = v; render(); },
+        'Der kürzere Auslauf wird außerhalb des Blocks verlängert. Blockabstand und Fahrweg beider Portale in der Simulation prüfen; die Blocklage wird nicht automatisch verändert. Manuell bearbeitete Bahnen haben Vorrang.');
       selectRow(g.body, 'Abbrand der Schnittverlängerung',
         [['speed', 'Aus lokaler Bahngeschwindigkeit'], ['ratio', 'Wie Profilschnitt (Sehnenverhältnis)']],
         () => L.kerf, v => { L.kerf = v; render(); },
