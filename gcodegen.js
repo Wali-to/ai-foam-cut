@@ -570,6 +570,8 @@
       + T(' · Punkte/Kontur: ') + n + T(' · Vorschub: ') + feed + ' mm/min'
       + T(' · Abbrand innen ') + ckH.root.toFixed(2) + T(' / außen ') + ckH.tip.toFixed(2) + ' mm'
       + ' (' + T(((App.negLatteKerf && App.negLatteKerf()) || state.cfg.negKerfMode || 'ratio') === 'speed' ? 'Bahngeschwindigkeit' : 'Sehnenverhältnis') + ')');
+    if (P.root.geom.cutBR != null)
+      em('; ' + T('Endleisten-Auslauf angeglichen: Blockabstand und Fahrweg beider Portale vor dem Schneiden prüfen.'));
     if (P.stege) em('; ' + T('Kern in ') + P.stege.length + T(' Stege zerlegt (') + T(state.cfg.negStegeOnly ? 'NUR Stege, ohne Schalen' : 'im selben Schnitt') + T(') · Stegabstand ') + (state.cfg.negStegeGap || 0)
       + T(' mm · Nennbreiten Wurzel ') + P.stege.map(pc => pc.w.toFixed(1)).join(' + ') + ' mm'
       + P.stege.map(pc => (pc.st.sleeve || pc.st.capTop || pc.st.capBot) ? ' · S' + (pc.k + 1) + T(': Glasschlauch ') + pc.st.sleeve + T(' / Holmgurt ') + pc.st.capTop + '+' + pc.st.capBot : '').join(''));
