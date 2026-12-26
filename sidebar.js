@@ -311,7 +311,9 @@
       const rootOpt = Object.assign({}, opt);
       delete rootOpt.rootOverride; delete rootOpt.rootHint;
       numRow(body, labels.root, () => seg[opt.rootOverride] != null ? seg[opt.rootOverride] : seg[keys.root], v => {
-        seg[opt.rootOverride] = v; seg[keys.root] = v; fin();
+        seg[opt.rootOverride] = v; seg[keys.root] = v;
+        if (seg[keys.prop] && link.tipInp) link.tipInp.value = (v * ratio).toFixed(1);
+        fin();
       }, rootOpt);
     } else if (rootRO) {
       // Ab Segment 2: Wurzelwert kommt vom Vorsegment (gemeinsamer Stoß) und
@@ -1370,6 +1372,24 @@
     }
   }
 
+  function chainRow(body, fields, what) {
+    const r = document.createElement('div'); r.className = 'row';
+    const l = document.createElement('label'); l.textContent = T(what) + ' ' + T('für alle Segmente');
+    const wrap = document.createElement('div');
+    const base = state.segments[0] || {};
+    wrap.appendChild(mkMini(T('konstant'), () => {
+      state.segments.forEach(s => fields.forEach(f => { s[f.prop] = false; s[f.tip] = +base[f.root] || 0; }));
+      buildSidebar(); render();
+    }));
+    wrap.appendChild(mkMini(T('proportional'), () => {
+      state.segments.forEach(s => fields.forEach(f => { s[f.prop] = true; }));
+      buildSidebar(); render();
+    }));
+    r.appendChild(l); r.appendChild(wrap); body.appendChild(r);
+    hint(body, 'Konstant: von der Wurzel bis zur Außenrippe des letzten Segments überall der Wurzelwert von Segment 1. '
+      + 'Proportional: in jedem Segment proportional zur Sehne, die Wurzelwerte folgen dem Außenwert des Vorsegments.');
+  }
+
   function segmentCutCard(seg, idx) {
     const card = segCard(idx); const box = card.body;
     if (App.matFree && App.matFree() && mfSegMode(false)) mfHeightRow(box, false, idx, 'Blockhöhe (mm)');
@@ -1391,6 +1411,7 @@
     extTriple(box, seg, ratio, ro, { root: 'bLE', tip: 'bLETip', prop: 'bLEProp' },
       { root: rl('Blockzugabe NL Wurzel (mm)'), tip: 'Blockzugabe NL außen (mm)', prop: 'Blockzugabe NL außen proportional zur Sehne' },
       { step: 1, hideProp: true }, rRO, xR);
+    if (state.segments.length > 1) chainRow(box, [{ root: 'bLE', tip: 'bLETip', prop: 'bLEProp' }], 'Blockzugabe NL');
     subhead(box, 'Schnittverlängerung NL', '#9aa7b4');
     hint(box, 'Art, Winkel und „über Block" gelten für alle Segmente dieser Tragfläche; die Längen je Segment.');
     leArtRows(box);
@@ -1407,6 +1428,7 @@
       const linkA = {}, linkB = {};
       if (state.cfg.leStyle !== 'x') {
         extTriple(box, seg, ratio, ro, kA, lA, { step: 1, hideProp: true }, rRO, xR);
+        if (state.segments.length > 1) chainRow(box, [kA], 'Schnittverlängerung NL');
       } else {
         // Warnbox „X-Schlaufe unplausibel" — LIVE beim Tippen aktualisiert (ohne
         // Sidebar-Neubau, damit die Eingabe nicht abbricht).
@@ -1426,6 +1448,7 @@
         extTriple(box, seg, ratio, ro, kB, lB, { step: 1, hideProp: true }, rRO, refreshXWarn, 'root', linkB);
         extTriple(box, seg, ratio, ro, kA, lA, { step: 1, hideProp: true, hideTip: true }, rRO, xR, 'tip', linkA);
         extTriple(box, seg, ratio, ro, kB, lB, { step: 1, hideProp: true }, rRO, refreshXWarn, 'tip', linkB);
+        if (state.segments.length > 1) chainRow(box, [kA, kB], 'Schnittverlängerung NL');
         box.appendChild(xWarnBox);
         refreshXWarn();
       }
@@ -1440,11 +1463,29 @@
     hint(box, 'Art und „über Block" gelten für alle Segmente dieser Tragfläche; die Länge je Segment.');
     teArtRows(box);
     hint(box, 'Steg hinter der Endleiste — darf über den Block hinausragen.');
-    extTriple(box, seg, ratio, ro, { root: 'teExt', tip: 'teExtTip', prop: 'teExtProp' },
-      { root: 'Schnittverl. EL Wurzel (mm)', tip: 'Schnittverl. EL außen (mm)', prop: 'Schnittverl. EL außen proportional' },
-      { step: 1, hideProp: true,
-        rootOverride: rRO ? 'teExtRoot' : null,
-        rootHint: rRO ? 'Eigener Wurzelwert dieses Segments. Bei älteren Projekten ohne eigenen Wert wird der Außenwert des Vorsegments verwendet.' : '' }, rRO);
+    let proportionalTEValue;
+    const refreshProportionalTE = () => {
+      if (!proportionalTEValue) return;
+      const innerChord = idx === 0 ? +state.root.chord : +state.segments[idx - 1].chord;
+      const outerChord = +seg.chord;
+      const outerExt = seg.teExtProp ? +seg.teExt * outerChord / innerChord : +seg.teExtTip;
+      proportionalTEValue.value = Number.isFinite(innerChord) && innerChord > 0
+        && Number.isFinite(outerChord) && outerChord > 0
+        && Number.isFinite(outerExt) && outerExt >= 0
+        ? (outerExt * innerChord / outerChord).toFixed(1) : '–';
+    };
+    const teKeys = { root: 'teExt', tip: 'teExtTip', prop: 'teExtProp' };
+    const teLabels = { root: 'Schnittverl. EL Wurzel (mm)', tip: 'Schnittverl. EL außen (mm)', prop: 'Schnittverl. EL außen proportional' };
+    const teOptions = { step: 1, hideProp: true,
+      rootOverride: rRO ? 'teExtRoot' : null,
+      rootHint: rRO ? 'Eigener Wurzelwert dieses Segments. Bei älteren Projekten ohne eigenen Wert wird der Außenwert des Vorsegments verwendet.' : '' };
+    const teLink = {};
+    extTriple(box, seg, ratio, ro, teKeys, teLabels, teOptions, rRO, refreshProportionalTE, 'tip', teLink);
+    proportionalTEValue = numRow(box, 'EL Wurzel proportional zu außen (mm)', () => '', () => {},
+      { readonly: true });
+    hint(box, 'Vorschlag nach Sehnenverhältnis wie bei der proportionalen Nasenleiste; keine Abbrandmessung. „Über Block" kann die tatsächliche Schnittverlängerung verändern.');
+    extTriple(box, seg, ratio, ro, teKeys, teLabels, teOptions, rRO, refreshProportionalTE, 'root', teLink);
+    refreshProportionalTE();
     return card.box;
   }
   function mkMini(txt, cb) {
