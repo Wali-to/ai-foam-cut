@@ -266,6 +266,7 @@ Defines how the wing geometry becomes the core to be cut.
 - **Cut extension TE (type)** – trailing edge: *horizontal (2 webs)* / *along
   camber line (curved)* / *none*.
 - **Cut extension always over block** – always run the web past the block.
+- **TE root proportional to tip** – suggests the root extension as tip extension × root chord ÷ tip chord. This does not change inputs or measure kerf; “always over block” can alter the effective extension.
 - **Distance over block (mm)** – associated overhang.
 
 ---
