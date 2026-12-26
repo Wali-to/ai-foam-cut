@@ -1619,6 +1619,8 @@
     "Schnittverl. EL Wurzel (mm)": "Cut ext. TE root (mm)",
     "Schnittverl. EL außen (mm)": "Cut ext. TE tip (mm)",
     "Schnittverl. EL außen proportional": "Cut ext. TE tip proportional",
+    "EL Wurzel proportional zu außen (mm)": "TE root proportional to tip (mm)",
+    "Vorschlag nach Sehnenverhältnis wie bei der proportionalen Nasenleiste; keine Abbrandmessung. „Über Block\" kann die tatsächliche Schnittverlängerung verändern.": "Suggestion based on the chord ratio, as for the proportional leading edge; not a kerf measurement. “Beyond block” can change the actual cut extension.",
     "Eigener Wurzelwert dieses Segments. Bei älteren Projekten ohne eigenen Wert wird der Außenwert des Vorsegments verwendet.": "Set an independent root value for this segment. Older projects without one use the previous segment's tip value.",
     "Zieht die wirksame Schnittverlängerung (NL & EL) automatisch so weit heraus, dass sie den Block-Überstand überragt — der Draht fährt garantiert außerhalb des Blocks ein/aus. Vorhandene Verlängerungen werden nur angehoben, nie neu erzeugt.":
       "Automatically pulls the effective cut extension (LE & TE) out far enough to exceed the block overhang — the wire is guaranteed to enter/exit outside the block. Existing extensions are only increased, never newly created.",
