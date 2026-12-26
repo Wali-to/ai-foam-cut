@@ -314,6 +314,8 @@ Die **Art der Verlängerung** an der Nase:
 
 An der Endleiste läuft die Verlängerung *horizontal* (empfohlen), *entlang der Skelettlinie*, *tangential* oder parallel zur Ober- bzw. Unterseite. Mit **immer über Block** wird die Verlängerung so weit angehoben, dass sie den Blocküberstand sicher überragt.
 
+**EL Wurzel proportional zu außen** zeigt den inneren Wert aus Außenverlängerung × Wurzelsehne ÷ Außensehne. Die Anzeige verändert keine Eingabe und ist keine Abbrandmessung; „immer über Block“ kann die tatsächliche Verlängerung verändern.
+
 Mit **für alle Segmente: konstant / proportional** überträgt man die Werte des aktiven Segments auf alle anderen. Ab Segment 2 wird der Wurzelwert automatisch vom Vorsegment übernommen.
 
 <br clear="right">
