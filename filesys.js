@@ -1699,7 +1699,7 @@
     'alignGroupStart', 'alignDih', 'alignDihMode',
     'sheetRoot', 'sheetTip', 'sheetRootTop', 'sheetRootBot', 'sheetTipTop', 'sheetTipBot',
     'leExt', 'leExtTip', 'leExtProp', 'leExt2', 'leExt2Tip', 'leExt2Prop',
-    'teExt', 'teExtTip', 'teExtProp', 'blockH',
+    'teExt', 'teExtTip', 'teExtProp', 'teExtRoot', 'blockH',
     'bLE', 'bLETip', 'bLEProp', 'bTE', 'bTETip', 'bTEProp'];
   // Projektnamen in State + Kopfzeilen-Eingabefeld synchronisieren.
   function setProjectName(v) {
