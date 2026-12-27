@@ -11331,7 +11331,7 @@
     "Name (frei)": "Name (optional)",
     // ---------- Rückmeldung Neil 2026-11-12 (2) ----------
     "Ausrichtung an gerader Latte": "Alignment on straight batten",
-    "Nur vorne / nur hinten: Nur diese Seite wird auf die gerade Latte gelegt. Auf der anderen Seite gilt der eingestellte Mindestüberstand direkt am Profil.": "Front only / rear only: Only that side is aligned with the straight batten. On the other side, the configured minimum clearance is measured directly from the airfoil.",
+    "Nur vorne / nur hinten: Nur diese Seite wird auf die gerade Latte gelegt. Auf der anderen Seite ist der Überstand separat über „Mindestüberstand“ und „Schnittverlängerung über Latte hinaus“ einstellbar.": "Front only / rear only: Only that side is aligned with the straight batten. The other side has a separate adjustable overhang via “Minimum clearance” and “Cut extension beyond the batten”.",
     "Gerade Linie an": "Straight line at",
     "Vorne und hinten": "Front and rear",
     "Nur vorne (Nase)": "Front only (nose)",
