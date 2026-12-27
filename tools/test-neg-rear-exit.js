@@ -47,6 +47,27 @@ assert.deepEqual(App.negShellPair(r, rg, t, tg).root, App.negShell(r, rg));
 App.state.cfg.negLatte.equalRear = true;
 assert.deepEqual(App.negShellPair(r, { ...rg, latte: false }, t, tg).tip, App.negShell(t, tg));
 
+App.state.cfg.negOvMode = 'wing';
+App.state.cfg.negOvF = 40;
+App.state.cfg.negOvR = 40;
+App.state.segments = [{}];
+App.wing = { cuts: [{ root: { chord: 100 }, tip: { chord: 50 }, span: 100 }] };
+App.negLatteEdges = (idx, rib) => ({
+  f: 20, r: 30, fixedF: 20, fixedR: 30, clear: 5, sf: false, sr: true
+});
+const rearOnlyRoot = App.negRibGeom(
+  { H: 50, ovF: 40, ovR: 40, split: 8 }, 0, [], 100, [], null,
+  { idx: 0, rib: 'root' });
+const rearOnlyTip = App.negRibGeom(
+  { H: 50, ovF: 40, ovR: 40, split: 8 }, 0, [], 50, [], null,
+  { idx: 0, rib: 'tip' });
+near(rearOnlyRoot.ovF, 25);
+near(rearOnlyTip.ovF, 12.5);
+near(rearOnlyRoot.edgeF, 20);
+near(rearOnlyTip.edgeF, 10);
+near(rearOnlyRoot.ovR, 35);
+near(rearOnlyTip.ovR, 35);
+
 const piece = { top: [{ x: 0, y: 1 }, { x: 100, y: 1 }],
   bot: [{ x: 0, y: -1 }, { x: 100, y: -1 }] };
 const pair = App.negShellPair(r, { ...rg, stege: [piece], stegeOnly: true },
