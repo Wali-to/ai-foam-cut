@@ -130,7 +130,7 @@
         [['both', 'Vorne und hinten'], ['front', 'Nur vorne (Nase)'], ['rear', 'Nur hinten (Endleiste)']],
         () => L.sides, v => { L.sides = v; buildSidebar(); render(); },
         'Nur vorne / nur hinten: Nur diese Seite wird auf die gerade Latte gelegt. '
-        + 'Auf der anderen Seite gilt der eingestellte Mindestüberstand direkt am Profil.');
+        + 'Auf der anderen Seite ist der Überstand separat über „Mindestüberstand“ und „Schnittverlängerung über Latte hinaus“ einstellbar.');
       selectRow(g.body, 'Form der Gesamtfläche',
         [['trap', 'Trapez (schräge Linie, wenn möglich)'], ['rect', 'Rechteck (parallel zur Spannweite)']],
         () => L.shape, v => { L.shape = v; buildSidebar(); render(); },
@@ -138,8 +138,8 @@
         + 'überall mindestens den Mindestüberstand einhält und dabei so wenig Werkstoff wie möglich verbraucht — '
         + 'ergibt bei gerader Pfeilung/Zuspitzung meist deutlich kleinere Überstände außen.');
       const nr = (lab, k, h) => numRow(g.body, lab, () => L[k], v => { L[k] = Math.max(0, v); render(); }, { min: 0, step: 1, norender: true, hint: h });
-      nr('Mindestüberstand vorne / Nase (mm)', 'minF', 'Kleinster Abstand Profilnase → Latte an irgendeiner Rippe.');
-      nr('Mindestüberstand hinten / Endleiste (mm)', 'minR', 'Kleinster Abstand Endleiste → Latte an irgendeiner Rippe.');
+      nr('Mindestüberstand vorne / Nase (mm)', 'minF', 'Bei gerader Latte: kleinster Abstand Profilnase → Latte an irgendeiner Rippe. Bei „Nur hinten“ zugleich der einstellbare Überstand vorne.');
+      nr('Mindestüberstand hinten / Endleiste (mm)', 'minR', 'Bei gerader Latte: kleinster Abstand Endleiste → Latte an irgendeiner Rippe. Bei „Nur vorne“ zugleich der einstellbare Überstand hinten.');
       nr('Schnittverlängerung über Latte hinaus (mm)', 'clear', 'So weit läuft die Schnittverlängerung (Trennschnitt der Schalen) über den Schalenrand hinaus.');
       boolRow(g.body, 'Auslauf an der Endleiste angleichen', () => !!L.equalRear,
         v => { L.equalRear = v; render(); },
