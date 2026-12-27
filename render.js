@@ -2747,9 +2747,17 @@
     const la = at && App.negLatteEdges && App.negLatteEdges(at.idx, at.rib);
     if (la) {   // nur die gewählte(n) Seite(n) — die andere bleibt wie ohne Latte
       if (la.sf) Object.assign(base, { ovF: la.f + la.clear, edgeF: la.f, latteF: true });
-      else Object.assign(base, { ovF: la.fixedF + la.clear, edgeF: la.fixedF, latteF: true });
+      else {
+        const s = chord / negRefChord();
+        const edgeF = la.fixedF * s;
+        Object.assign(base, { ovF: edgeF + la.clear * s, edgeF, latteF: true });
+      }
       if (la.sr) Object.assign(base, { ovR: la.r + la.clear, edgeR: la.r, latteR: true });
-      else Object.assign(base, { ovR: la.fixedR + la.clear, edgeR: la.fixedR, latteR: true });
+      else {
+        const s = chord / negRefChord();
+        const edgeR = la.fixedR * s;
+        Object.assign(base, { ovR: edgeR + la.clear * s, edgeR, latteR: true });
+      }
       base.latte = true;
     }
     return Object.assign({}, geom, base);
